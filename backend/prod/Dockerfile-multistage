@@ -1,0 +1,35 @@
+# =========================
+# Stage 1: Builder
+# =========================
+FROM python:3.14 AS builder
+
+# Set working directory
+WORKDIR /app
+
+# Install dependencies separately for caching
+COPY requirements.txt .
+
+RUN pip install --no-cache-dir --user -r requirements.txt
+
+# =========================
+# Stage 2: Final Production Image
+# =========================
+FROM python:3.14-slim
+
+# Set working directory
+WORKDIR /app
+
+# Copy installed dependencies from builder stage
+COPY --from=builder /root/.local /root/.local
+
+# Copy application source code
+COPY . .
+
+# Ensure local Python packages are available
+ENV PATH=/root/.local/bin:$PATH
+
+# Expose application port
+EXPOSE 3001
+
+# Run the application
+CMD ["python", "app.py"]
