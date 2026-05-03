@@ -195,7 +195,7 @@ Each backend environment has its own `.env` file:
 
 ### Prod Database
 
-![Backend Prod DB](./screenshots/backend-prod.png)
+![Backend Prod DB](./screenshots/db-prod.png)
 
 ---
 
