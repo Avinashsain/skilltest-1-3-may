@@ -1,36 +1,20 @@
-# =========================
-# Stage 1: Builder
-# =========================
-FROM python:3.14 AS builder
+# Use lightweight Node image
+FROM node:18-alpine
 
 # Set working directory
 WORKDIR /app
 
-# Copy only dependency file first for better layer caching
-COPY requirements.txt .
+# Copy package files first for better caching
+COPY package*.json ./
 
 # Install dependencies
-RUN pip install --no-cache-dir --user -r requirements.txt
+RUN npm install
 
-# =========================
-# Stage 2: Runtime
-# =========================
-FROM python:3.14-slim
-
-# Set working directory
-WORKDIR /app
-
-# Copy installed packages from builder
-COPY --from=builder /root/.local /root/.local
-
-# Copy application source code
+# Copy remaining project files
 COPY . .
 
-# Add local package path
-ENV PATH=/root/.local/bin:$PATH
+# Expose React default port
+EXPOSE 3000
 
-# Expose app port
-EXPOSE 3002
-
-# Start the application
-CMD ["python", "app.py"]
+# Start React app
+CMD ["npm", "start"]

@@ -29,7 +29,7 @@ COPY . .
 ENV PATH=/root/.local/bin:$PATH
 
 # Expose application port
-EXPOSE 3001
+EXPOSE 3002
 
 # Run the application
 CMD ["python", "app.py"]

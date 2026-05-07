@@ -1,33 +1,35 @@
 # =========================
-# Stage 1: Install Dependencies
+# Stage 1: Builder
 # =========================
-FROM node:18-alpine AS builder
+FROM python:3.14 AS builder
 
 # Set working directory
 WORKDIR /app
 
-# Copy package files first
-COPY package*.json ./
+# Install dependencies separately for caching
+COPY requirements.txt .
 
-# Install dependencies
-RUN npm install
+RUN pip install --no-cache-dir --user -r requirements.txt
 
-# Copy source code
+# =========================
+# Stage 2: Final Production Image
+# =========================
+FROM python:3.14-slim
+
+# Set working directory
+WORKDIR /app
+
+# Copy installed dependencies from builder stage
+COPY --from=builder /root/.local /root/.local
+
+# Copy application source code
 COPY . .
 
-# =========================
-# Stage 2: Runtime
-# =========================
-FROM node:18-alpine
+# Ensure local Python packages are available
+ENV PATH=/root/.local/bin:$PATH
 
-# Set working directory
-WORKDIR /app
+# Expose application port
+EXPOSE 3001
 
-# Copy app from builder
-COPY --from=builder /app /app
-
-# Expose React app port
-EXPOSE 3000
-
-# Start React development server
-CMD ["npm", "start"]
+# Run the application
+CMD ["python", "app.py"]
